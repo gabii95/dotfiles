@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+WALLPAPER_DIR="$HOME/Imágenes/wallpapers"
+[ -d "$WALLPAPER_DIR" ] || exit 0
+
+CURRENT="$(noctalia msg wallpaper-get 2>/dev/null || true)"
+
+mapfile -d '' IMAGES < <(find "$WALLPAPER_DIR" -maxdepth 2 -type f -size +0c \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \) -print0)
+[ "${#IMAGES[@]}" -eq 0 ] && exit 0
+
+if [ "${#IMAGES[@]}" -gt 1 ] && [ -n "$CURRENT" ]; then
+    FILTERED=()
+    for img in "${IMAGES[@]}"; do
+        [ "$img" != "$CURRENT" ] && FILTERED+=("$img")
+    done
+    [ "${#FILTERED[@]}" -gt 0 ] && IMAGES=("${FILTERED[@]}")
+fi
+
+PICK="${IMAGES[RANDOM % ${#IMAGES[@]}]}"
+exec noctalia msg wallpaper-set "$PICK"
