@@ -128,7 +128,7 @@ Optimización directa a nivel de firmware y kernel con `asusd` (`asusctl`) y `am
 
 ### `obsidian-sync`: sincronización continua de notas
 
-Ejecuta `rclone bisync` bidireccional e incremental entre `~/GoogleDrive/200-limbo-obsidian` y el remote `gdrive:200-limbo-obsidian`.
+Ejecuta `rclone bisync` bidireccional e incremental entre `~/GoogleDrive/200-limbo-obsidian` y el remote `gdrive:100-limbo-obsidian`.
 
 - Corre periódicamente con `obsidian-sync.timer` + `obsidian-sync.service`.
 - Usa `flock` para evitar ejecuciones simultáneas.

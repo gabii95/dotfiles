@@ -6,7 +6,7 @@ exec 200>"$LOCKFILE"
 flock -n 200 || exit 0
 
 VAULT_LOCAL="/home/gabriel/GoogleDrive/200-limbo-obsidian"
-VAULT_REMOTE="gdrive:200-limbo-obsidian"
+VAULT_REMOTE="gdrive:100-limbo-obsidian"
 LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 LOG_FILE="$LOG_DIR/obsidian-sync.log"
 
