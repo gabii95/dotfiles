@@ -312,7 +312,7 @@ duration_format = "units"
 api_key = "  "
 
 [plugin_settings."redxtech/super-productivity"]
-auto_start = true
+auto_start = false
 native_command = "super-productivity"
 
 [plugins]
@@ -411,16 +411,16 @@ wallpaper_scheme = "m3-tonal-spot"
     community_ids = [ "spotifast", "zen-browser", "obsidian" ]
 
 [wallpaper.default]
-path = "/home/gabriel/Imágenes/wallpapers/wallhaven-x82wld.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
 
 [wallpaper.last]
-path = "/home/gabriel/Imágenes/wallpapers/wallhaven-x82wld.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
 
 [wallpaper.monitors.HDMI-A-1]
-path = "/home/gabriel/Imágenes/wallhaven-x82wld.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
 
 [wallpaper.monitors.eDP-1]
-path = "/home/gabriel/Imágenes/wallpapers/wallhaven-x82wld.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
 
 [[wallpaper.favorite]]
 custom_palette = "Pastel"
