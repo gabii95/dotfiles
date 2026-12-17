@@ -8,7 +8,7 @@ source /usr/share/cachyos-fish-config/cachyos-config.fish
 
 
 # Added by Antigravity CLI installer
-set -gx PATH "/home/gabriel/.local/bin" $PATH
+fish_add_path -p "$HOME/.local/bin"
 
 # Yazi — salir al directorio actual
 function y

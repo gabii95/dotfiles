@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Control de hardware AC/Batería para ASUS Zenbook 14 OLED (UM3406HA)
+# Sincroniza: power-profiles-daemon (amd-pmf + asus-wmi ventiladores + EPP),
+#             CPU Turbo Boost, PCIe ASPM y scx_loader (si está activo).
+
+LOCKFILE="/run/zenbook-power-mode.lock"
+exec 200>"$LOCKFILE"
+flock -w 5 200 || exit 0
+
+AC_PATH="/sys/class/power_supply/AC0/online"
+BOOST_PATH="/sys/devices/system/cpu/cpufreq/boost"
+ASPM_PATH="/sys/module/pcie_aspm/parameters/policy"
+
+# Si notás cortes en el Wi-Fi MediaTek MT7922 en batería, cambiá esto a "powersave" o "default"
+BATTERY_ASPM_POLICY="powersupersave"
+
+MODE="${1:-auto}"
+if [ "$MODE" = "auto" ]; then
+    if [ -r "$AC_PATH" ] && [ "$(cat "$AC_PATH")" = "0" ]; then
+        MODE="bat"
+    else
+        MODE="ac"
+    fi
+fi
+
+set_sysfs() {
+    local path="$1"
+    local val="$2"
+    if [ -w "$path" ]; then
+        printf '%s\n' "$val" > "$path" 2>/dev/null || true
+    fi
+}
+
+switch_scx_mode() {
+    local scx_mode="$1"
+    if command -v scxctl >/dev/null 2>&1 && systemctl is-active --quiet scx_loader.service; then
+        scxctl switch --mode "$scx_mode" >/dev/null 2>&1 || true
+    fi
+}
+
+case "$MODE" in
+    ac)
+        command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set balanced >/dev/null 2>&1 || true
+        set_sysfs "$ASPM_PATH" "default"
+        switch_scx_mode "auto"
+        # Si está cargando rápido (>15W a la batería), apagar Turbo Boost evita
+        # sumar picos de 4.9GHz/80°C al calor de los ~35W del cargador USB-C.
+        bat_status="$(cat /sys/class/power_supply/BAT0/status 2>/dev/null || echo Unknown)"
+        bat_pw="$(cat /sys/class/power_supply/BAT0/power_now 2>/dev/null || echo 0)"
+        if [ "$bat_status" = "Charging" ] && [[ "$bat_pw" =~ ^[0-9]+$ ]] && [ "$bat_pw" -gt 15000000 ]; then
+            set_sysfs "$BOOST_PATH" "0"
+            logger -t zenbook-power-mode "Aplicado modo AC (carga rápida): profile=balanced boost=0 aspm=default scx=auto"
+        else
+            set_sysfs "$BOOST_PATH" "1"
+            logger -t zenbook-power-mode "Aplicado modo AC: profile=balanced boost=1 aspm=default scx=auto"
+        fi
+        ;;
+    perf|performance)
+        command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set performance >/dev/null 2>&1 || true
+        set_sysfs "$BOOST_PATH" "1"
+        set_sysfs "$ASPM_PATH" "default"
+        switch_scx_mode "auto"
+        logger -t zenbook-power-mode "Aplicado modo PERFORMANCE: profile=performance boost=1 aspm=default scx=auto"
+        ;;
+    bat|battery)
+        command -v powerprofilesctl >/dev/null 2>&1 && powerprofilesctl set power-saver >/dev/null 2>&1 || true
+        set_sysfs "$BOOST_PATH" "0"
+        set_sysfs "$ASPM_PATH" "$BATTERY_ASPM_POLICY"
+        switch_scx_mode "powersave"
+        logger -t zenbook-power-mode "Aplicado modo BATERIA: profile=power-saver boost=0 aspm=${BATTERY_ASPM_POLICY} scx=powersave"
+        ;;
+    *)
+        echo "Uso: $0 [auto|ac|bat|perf]" >&2
+        exit 1
+        ;;
+esac

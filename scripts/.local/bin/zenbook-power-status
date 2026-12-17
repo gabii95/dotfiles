@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -u
+
+# Diagnóstico rápido de estado de energía, térmica, ventiladores y pantalla (Zenbook 14 OLED)
+
+read_val() {
+    [ -r "$1" ] && cat "$1" || echo "N/A"
+}
+
+ac="$(read_val /sys/class/power_supply/AC0/online)"
+bat_status="$(read_val /sys/class/power_supply/BAT0/status)"
+bat_cap="$(read_val /sys/class/power_supply/BAT0/capacity)"
+bat_limit="$(read_val /sys/class/power_supply/BAT0/charge_control_end_threshold)"
+bat_cycles="$(read_val /sys/class/power_supply/BAT0/cycle_count)"
+bat_pw="$(read_val /sys/class/power_supply/BAT0/power_now)"
+bat_w="N/A"
+if [[ "$bat_pw" =~ ^[0-9]+$ ]]; then
+    bat_w="$(awk -v p="$bat_pw" 'BEGIN { printf "%.2f W", p/1000000 }')"
+fi
+
+ef="$(read_val /sys/class/power_supply/BAT0/energy_full)"
+efd="$(read_val /sys/class/power_supply/BAT0/energy_full_design)"
+health="N/A"
+if [[ "$ef" =~ ^[0-9]+$ && "$efd" =~ ^[0-9]+$ && "$efd" -gt 0 ]]; then
+    health="$(awk -v a="$ef" -v b="$efd" 'BEGIN { printf "%.1f%%", (a*100)/b }')"
+fi
+
+echo "=== Energía y Batería ==="
+printf "  Fuente:              %s\n" "$([ "$ac" = "1" ] && echo "Corriente AC" || echo "Batería")"
+printf "  Batería:             %s%% (%s · %s · tope %s%%)\n" "$bat_cap" "$bat_status" "$bat_w" "$bat_limit"
+printf "  Salud / Ciclos:      %s (%s ciclos)\n" "$health" "$bat_cycles"
+
+echo ""
+echo "=== Perfiles, CPU y Buses ==="
+printf "  PPD (Noctalia):      %s\n" "$(powerprofilesctl get 2>/dev/null || echo 'N/A')"
+printf "  amd-pmf (watts):     %s\n" "$(read_val /sys/class/platform-profile/platform-profile-0/profile)"
+printf "  asus-wmi (fan EC):   %s (throttle_thermal_policy=%s)\n" \
+    "$(read_val /sys/class/platform-profile/platform-profile-1/profile)" \
+    "$(read_val /sys/devices/platform/asus-nb-wmi/throttle_thermal_policy)"
+printf "  CPU EPP:             %s\n" "$(read_val /sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference)"
+printf "  CPU Boost:           %s\n" "$(read_val /sys/devices/system/cpu/cpufreq/boost)"
+printf "  PCIe ASPM:           %s\n" "$(read_val /sys/module/pcie_aspm/parameters/policy)"
+printf "  Scheduler scx:       %s\n" "$(scxctl get 2>/dev/null || echo 'default kernel (BORE)')"
+
+echo ""
+echo "=== Pantalla OLED / Hyprland ==="
+if command -v hyprctl >/dev/null 2>&1 && hyprctl monitors >/dev/null 2>&1; then
+    mode_line="$(hyprctl monitors | awk '/Monitor eDP-1/{getline; print $1; exit}')"
+    blur_on="$(hyprctl getoption decoration:blur:enabled 2>/dev/null | awk '/bool:/{print $2}')"
+    blur_passes="$(hyprctl getoption decoration:blur:passes 2>/dev/null | awk '/int:/{print $2}')"
+    printf "  eDP-1 modo:          %s\n" "${mode_line:-N/A}"
+    printf "  Blur:                enabled=%s passes=%s\n" "${blur_on:-?}" "${blur_passes:-?}"
+else
+    echo "  (Hyprland no accesible en esta sesión)"
+fi
+
+echo ""
+echo "=== Temperaturas y Ventilador ==="
+if command -v sensors >/dev/null 2>&1; then
+    sensors 2>/dev/null | grep -E "Tctl|edge|PPT|Composite|fan1|cpu_fan" | sed 's/^/  /'
+fi

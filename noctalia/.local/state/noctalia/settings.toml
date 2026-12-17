@@ -3,17 +3,20 @@ config_version = 20
 [accessibility]
 ui_scale = 1.1000000089406967
 
+[audio]
+colorize_icons = true
+
 [bar]
 order = [ "default" ]
 
     [bar.default]
-    center = [ "bar", "workspaces", "spacer-1", "date", "spacer-1", "group:g3" ]
+    center = [ "bar", "workspaces", "spacer-1", "date", "spacer-1", "media" ]
     end = [ "tray", "group:g1", "group:g2" ]
     font_family = "JetBrainsMono Nerd Font Mono"
     panel_overlap = 3
     radius = 0
     scale = 1.0500000081956387
-    start = [ "taskbar", "spacer-1", "button", "bar_2" ]
+    start = [ "taskbar", "spacer-1", "bar_2" ]
     widget_spacing = 8
 
         [[bar.default.capsule_group]]
@@ -38,22 +41,17 @@ order = [ "default" ]
         opacity = 0.5
         padding = 6.0
 
-        [[bar.default.capsule_group]]
-        accordion = false
-        accordion_direction = "end"
-        border_width = 1.0
-        enabled = true
-        fill = "surface_container"
-        id = "g3"
-        members = [ "media", "audio_visualizer" ]
-        opacity = 1.0
-        padding = 6.0
-
 [battery]
 warning_threshold = 20
 
     [battery.device."/org/freedesktop/UPower/devices/headset_dev_54_84_50_DB_85_BC"]
     warning_threshold = 30
+
+[bluetooth]
+connect_when_enabled = true
+
+[brightness]
+sync_all_monitors = true
 
 [calendar]
 dedupe_events = true
@@ -85,39 +83,18 @@ width = 800
 
 [desktop_widgets]
 schema_version = 2
-widget_order = [ "desktop-widget-0000000000000001" ]
+widget_order = []
 
     [desktop_widgets.grid]
     cell_size = 16
     major_interval = 4
     visible = true
 
-    [desktop_widgets.widget.desktop-widget-0000000000000001]
-    box_height = 176.0
-    box_width = 400.0
-    cx = 212.0
-    cy = 1018.5
-    output = "eDP-1"
-    placement_height = 1125.0
-    placement_width = 1800.0
-    rotation = 0.0
-    type = "media_player"
-
-        [desktop_widgets.widget.desktop-widget-0000000000000001.settings]
-        album_art_background = true
-        album_art_blur = 20
-        audio_visualizer = true
-        background_opacity = 1.0
-        background_padding = 16
-        background_radius = 16
-        color = "on_surface"
-        font_family = ""
-        hide_when_no_media = false
-        layout = "horizontal"
+    [desktop_widgets.widget]
 
 [dock]
-active_monitor_only = true
 background_opacity = 0.9999999776482582
+compositor_blur = false
 cross_axis_padding = 5
 icon_size = 40
 item_spacing = 5
@@ -151,7 +128,7 @@ address = "Comorodo Rivadavia"
 auto_locate = true
 
 [lockscreen]
-blur_intensity = 0.3999999910593033
+blur_intensity = 0.0
 edge_smoothness = 0.30999999307096004
 fingerprint = false
 transition = [ "disc", "honeycomb" ]
@@ -242,8 +219,8 @@ widget_order = [
 
         [lockscreen_widgets.widget.lockscreen-widget-0000000000000003.settings]
         album_art_background = true
-        album_art_blur = 20
-        audio_visualizer = true
+        album_art_blur = 0
+        audio_visualizer = false
         background_opacity = 0.8200000000000001
         background_padding = 15
         background_radius = 10
@@ -297,7 +274,7 @@ layer = "overlay"
 scale = 0.9500000067055225
 
 [osd]
-background_opacity = 0.8999999798834324
+background_opacity = 0.979999978095293
 position_vertical = "bottom_right"
 scale = 0.9000000059604645
 
@@ -320,13 +297,11 @@ enabled = [
     "noctalia/wallhaven",
     "noctalia/timer",
     "yocraft/battery-widget",
-    "yuuto/arch-updater",
     "nightwatch75/file-search",
     "mgeldi/pixel-shift",
     "apex077/eyecare",
     "hbollon/shift",
-    "remo/noctes",
-    "redxtech/super-productivity"
+    "remo/noctes"
 ]
 
 [shell]
@@ -408,19 +383,19 @@ wallpaper_scheme = "m3-tonal-spot"
 
     [theme.templates]
     builtin_ids = [ "alacritty", "btop", "gtk3", "gtk4", "kcolorscheme", "kitty", "qt" ]
-    community_ids = [ "spotifast", "zen-browser", "obsidian" ]
+    community_ids = [ "spotifast", "zen-browser", "obsidian", "steam" ]
 
 [wallpaper.default]
-path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/wallhaven-pkx58j.jpg"
 
 [wallpaper.last]
-path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/wallhaven-pkx58j.jpg"
 
 [wallpaper.monitors.HDMI-A-1]
-path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/wallhaven-x82wld.jpg"
 
 [wallpaper.monitors.eDP-1]
-path = "/home/gabriel/Imágenes/wallpapers/05.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/wallhaven-pkx58j.jpg"
 
 [[wallpaper.favorite]]
 custom_palette = "Pastel"
@@ -432,30 +407,22 @@ theme_mode = "dark"
 centered = false
 color_1 = "#0052FD"
 color_2 = "#00C4FF"
+enabled = false
 mirrored = false
 width = 100
 
 [widget.bar]
+enabled = false
 type = "noctalia/timer:bar"
 
 [widget.bar_2]
 type = "hbollon/shift:bar"
-
-[widget.button]
-type = "snowballons/todoist-manager:button"
 
 [widget.date]
 anchor = true
 capsule = false
 capsule_radius = "auto"
 format = "{:%H:%M %A %d/%b}"
-
-[widget.media]
-art_size = 20
-capsule_opacity = 0.0
-capsule_radius = 8
-rotate_album_art = true
-scale = 0.9
 
 [widget.network]
 color = "on_surface"

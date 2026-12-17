@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
+set -u
 
 # Evitar ejecuciones simultáneas
-LOCKFILE="/tmp/obsidian-sync.lock"
+LOCKFILE="${XDG_RUNTIME_DIR:-/tmp}/obsidian-sync.lock"
 exec 200>"$LOCKFILE"
 flock -n 200 || exit 0
 
@@ -9,29 +10,69 @@ VAULT_LOCAL="/home/gabriel/GoogleDrive/200-limbo-obsidian"
 VAULT_REMOTE="gdrive:100-limbo-obsidian"
 LOG_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 LOG_FILE="$LOG_DIR/obsidian-sync.log"
+NOTIFY_STAMP="$LOG_DIR/obsidian-sync.last-notify"
+MAX_LOG_BYTES=1048576
+NOTIFY_COOLDOWN_SEC=21600
 
 mkdir -p "$LOG_DIR"
 
-# Sincronización bidireccional incremental
-rclone bisync "$VAULT_LOCAL" "$VAULT_REMOTE" \
-    --conflict-resolve newer \
-    --conflict-loser num \
-    --resilient \
-    --recover \
-    --log-file="$LOG_FILE" \
-    --log-level NOTICE
+# Rotar log si supera 1 MiB
+if [ -f "$LOG_FILE" ]; then
+    LOG_SIZE="$(stat -c%s "$LOG_FILE" 2>/dev/null || echo 0)"
+    if [ "$LOG_SIZE" -ge "$MAX_LOG_BYTES" ]; then
+        mv -f "$LOG_FILE" "${LOG_FILE}.old"
+    fi
+fi
 
+# Excluir estado volátil de Obsidian para evitar errores md5 y conflictos innecesarios
+EXCLUDES=(
+    --exclude "/.obsidian/workspace*.json"
+    --exclude "/.obsidian/plugins/recent-files-obsidian/data.json"
+)
+
+COMMON_OPTS=(
+    "${EXCLUDES[@]}"
+    --conflict-resolve newer
+    --conflict-loser num
+    --resilient
+    --recover
+    --log-file="$LOG_FILE"
+    --log-level NOTICE
+)
+
+notify_failure() {
+    local code="$1"
+    command -v notify-send >/dev/null 2>&1 || return 0
+    local now last=0
+    now="$(date +%s)"
+    if [ -f "$NOTIFY_STAMP" ]; then
+        last="$(cat "$NOTIFY_STAMP" 2>/dev/null || echo 0)"
+    fi
+    if [ $((now - last)) -ge "$NOTIFY_COOLDOWN_SEC" ]; then
+        notify-send -u normal -a "obsidian-sync" \
+            "Falló la sincronización de Obsidian" \
+            "Código $code. Revisá ~/.local/state/obsidian-sync.log (si es invalid_grant, corré: rclone config reconnect gdrive:)." || true
+        echo "$now" > "$NOTIFY_STAMP"
+    fi
+}
+
+# Sincronización bidireccional incremental
+rclone bisync "$VAULT_LOCAL" "$VAULT_REMOTE" "${COMMON_OPTS[@]}"
 EXIT_CODE=$?
 
 # Si hubo una interrupción que requiere resync, se auto-recupera con la versión más nueva
-if [ $EXIT_CODE -eq 7 ]; then
+if [ "$EXIT_CODE" -eq 7 ]; then
     rclone bisync "$VAULT_LOCAL" "$VAULT_REMOTE" \
         --resync \
         --resync-mode newer \
-        --resilient \
-        --recover \
-        --log-file="$LOG_FILE" \
-        --log-level NOTICE
+        "${COMMON_OPTS[@]}"
+    EXIT_CODE=$?
 fi
 
-exit 0
+if [ "$EXIT_CODE" -ne 0 ]; then
+    notify_failure "$EXIT_CODE"
+else
+    rm -f "$NOTIFY_STAMP"
+fi
+
+exit "$EXIT_CODE"

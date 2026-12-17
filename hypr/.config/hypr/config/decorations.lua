@@ -12,7 +12,7 @@ hl.config({
             active_border = {
                 colors = { "rgba(1e66f5ff)", "rgba(04a5e5ff)", "rgba(179299ff)" },
                 angle = 60,
-                speed = 15,
+                speed = 0,
             },
             inactive_border = "rgba(00000000)",
         },
@@ -44,13 +44,14 @@ hl.config({
         dim_special = 0.3,
         rounding = 12,
         rounding_power = 4,
-        active_opacity = 0.95,
+        active_opacity = 1.0,
         inactive_opacity = 0.85,
         fullscreen_opacity = 1,
         blur = {
-            size = 10,
-            passes = 2,
-            special = true,
+            enabled = false,
+            size = 0,
+            passes = 0,
+            special = false,
         },
     },
 })

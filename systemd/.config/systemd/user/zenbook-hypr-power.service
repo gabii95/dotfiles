@@ -1,0 +1,13 @@
+[Unit]
+Description=Zenbook 14 OLED Hyprland AC/Battery display and blur manager
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/home/gabriel/.local/bin/zenbook-hypr-power
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

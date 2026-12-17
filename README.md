@@ -46,9 +46,9 @@ Mi entorno de escritorio para el ASUS Zenbook 14 OLED, todo versionado y reprodu
 | | |
 |---|---|
 | **Distribución** | CachyOS x86_64 (rolling release basada en Arch, compilada para `znver4`) |
-| **Kernel** | `linux-cachyos` 7.3.1 (planificador BORE y ajustes térmicos) |
+| **Kernel** | `linux-cachyos` 7.3.8 + planificador eBPF **`scx_lavd`** (`scx_loader`) y `ananicy-cpp` |
 | **Sesión** | UWSM (Universal Wayland Session Manager) sobre systemd |
-| **Compositor** | Hyprland 0.57.0, Wayland nativo, configuración modular en **Lua** |
+| **Compositor** | Hyprland 0.57.2, Wayland nativo, configuración modular en **Lua** |
 
 ### Configuración de Hyprland (`~/.config/hypr/`)
 
@@ -90,10 +90,9 @@ El ricing gira alrededor de **Noctalia**, una suite de escritorio para Hyprland 
 
 | Categoría | Herramienta | Notas |
 |---|---|---|
-| **Terminal principal** | `kitty` 0.49+ | Aceleración por GPU, opacidad 0.6, padding 25, cursor con estela, JetBrainsMono Nerd Font |
-| **Terminal de respaldo** | `alacritty` 0.17+ | Opacidad 0.8 |
+| **Terminal principal** | `kitty` 0.51+ | Aceleración por GPU, opacidad 0.7, padding 25, `cursor_trail 0`, JetBrainsMono Nerd Font |
 | **Shell principal** | `fish` | Tema CachyOS, función `y` (wrapper de Yazi que cambia al directorio al salir) y alias `dots` |
-| **Shell secundaria** | `zsh` | Integración `cachyos-config` y alias `md` para renderizar Markdown con Glow |
+| **Shell secundaria** | `zsh` | Configuración mínima segura (con alias `md` para Glow) |
 | **Navegador** | Zen Browser (`zen-browser-bin`) | Wayland nativo |
 | **Archivos (GUI)** | Luciole (`luciole-git`) | Explorador de archivos nativo del ecosistema Noctalia |
 | **Archivos (TUI)** | Yazi | Vista previa de imágenes |
@@ -118,13 +117,17 @@ El ricing gira alrededor de **Noctalia**, una suite de escritorio para Hyprland 
 
 Ubicados en `~/.local/bin/` (paquete `scripts/`).
 
-### Gestión integral de energía y hardware (ASUS Zenbook 14 OLED)
+### Gestión integral de energía, térmica y hardware (ASUS Zenbook 14 OLED `UM3406HA`)
 
-Optimización directa a nivel de firmware y kernel con `asusd` (`asusctl`) y `amd-pstate-epp`:
+Arquitectura sin conflictos entre `power-profiles-daemon` (`amd-pmf` + `asus-wmi` ventiladores + `amd-pstate-epp` + Noctalia) y `asusd` (solo límite de carga al **80%**):
 
-- **Pantalla OLED fluida:** Mantiene la resolución y refresco nativos (`2880x1800@120Hz`) en todo momento para evitar stuttering y caídas a 15 FPS al desconectar el cargador.
-- **Perfil energético balanceado:** Perfil `BalancePerformance` en batería que permite a los núcleos del Ryzen 7 escalar al instante ante demandas interactivas y regresar de inmediato al reposo profundo (*C-States*).
-- **Gestión térmica y Boost:** Turbo Boost (5.1 GHz) desactivado automáticamente en batería mediante `bat_command` en `/etc/asusd/asusd.ron` (manteniendo la laptop fría a ~40-45°C y ventiladores silenciosos) y reactivado en corriente AC (`ac_command`).
+- **Cambio automático AC ↔ Batería (`zenbook-power-mode` + `zenbook-hypr-power`):**
+  - **En batería**: `power-saver` (`amd-pmf: quiet` + EC `quiet` + `EPP: power`), `boost = 0`, `pcie_aspm = powersupersave`, `scx_lavd` en modo `powersave` y pantalla OLED a `2880×1800@60Hz` nativos.
+  - **En corriente AC**: `balanced`, `pcie_aspm = default`, `scx_lavd` en modo `auto`, pantalla a `120Hz` y protección térmica que mantiene `boost = 0` durante carga rápida USB-C (`>15W`) para evitar picos térmicos.
+  - **Modo `perf` manual**: `sudo /usr/local/bin/zenbook-power-mode perf` (o perfil Rendimiento en Noctalia) libera `boost = 1` y ventilador al máximo.
+- **Cuidado OLED y bajo consumo gráfico**: `blur` desactivado en todo el sistema, borde activo estático (`speed = 0`), dock con `smart_auto_hide`, `pixel-shift`, apagado de panel a los 3 min en `hypridle` y aceleración de video VA-API (Radeon 780M VCN) en Zen Browser.
+- **Hibernación (`suspend-then-hibernate`)**: subvolumen Btrfs `@swap` (16 GB, `pri=10` por debajo de `zram0` para no desgastar el SSD en uso diario); hiberna automáticamente tras 45 min en `s2idle`.
+- **Diagnóstico rápido**: comando `zenbook-power-status` para consultar batería, perfiles, `boost`, `ASPM`, `scx`, refresco OLED, temperaturas y RPM del ventilador.
 
 ### `obsidian-sync`: sincronización continua de notas
 
@@ -216,9 +219,10 @@ Cada carpeta es un paquete de **GNU Stow** que se enlaza simbólicamente en `$HO
 ├── libinput/         -> ~/.config/libinput-gestures.conf
 ├── noctalia/         -> ~/.config/noctalia/ (config.toml, 9 paletas) y ~/.local/state/noctalia/settings.toml
 ├── qt/               -> ~/.config/qt6ct/ y ~/.local/share/color-schemes/noctalia.colors
-├── scripts/          -> ~/.local/bin/ (obsidian-sync, md-open)
+├── scripts/          -> ~/.local/bin/ (obsidian-sync, md-open, random-wallpaper, zenbook-hypr-power, zenbook-power-status)
 ├── swash/            -> ~/.config/swash/settings.ini
-├── systemd/          -> ~/.config/systemd/user/ (obsidian-sync.*)
+├── system/           -> configs de /etc + apply-system.sh + setup-hibernate.sh (asusd, udev, logind, scx_loader, resolved)
+├── systemd/          -> ~/.config/systemd/user/ (obsidian-sync.*, zenbook-hypr-power.service)
 ├── uwsm/             -> ~/.config/uwsm/env
 ├── wallpapers/       -> ~/Imágenes/wallhaven-zyk2ry.jpg
 ├── zed/              -> ~/.config/zed/settings.json
