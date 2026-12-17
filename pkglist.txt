@@ -118,7 +118,6 @@ nano-syntax-highlighting
 netctl
 networkmanager
 networkmanager-openvpn
-nextdns
 nfs-utils
 nilfs-utils
 noctalia-greeter

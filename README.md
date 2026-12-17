@@ -228,9 +228,9 @@ Cada carpeta es un paquete de **GNU Stow** que se enlaza simbólicamente en `$HO
 ├── zed/              -> ~/.config/zed/settings.json
 ├── zsh/              -> ~/.zshrc
 ├── screenshots/      -> capturas para este README
-├── pkglist-native.txt   # 203 paquetes oficiales
+├── pkglist-native.txt   # 196 paquetes oficiales
 ├── pkglist-aur.txt      # 4 paquetes AUR (libinput-gestures, luciole-git, rustdesk-bin, spotifast-bin)
-├── pkglist.txt          # 207 paquetes unificados
+├── pkglist.txt          # 200 paquetes unificados
 ├── .gitignore           # bloquea secretos, SSH, rclone, cachés y binarios
 └── install.sh           # instalador automatizado (Stow + detección de helpers AUR)
 ```
