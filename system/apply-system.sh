@@ -80,7 +80,7 @@ fi
 
 echo "==> 9/9 Recargando systemd y aplicando perfil actual..."
 systemctl daemon-reload
-systemctl enable zenbook-power-apply.service
+systemctl reenable zenbook-power-apply.service
 systemctl start zenbook-power-apply.service
 
 echo "==> Limpiando caché vieja de pacman (dejando últimas 2 versiones) e instalando libva-utils..."

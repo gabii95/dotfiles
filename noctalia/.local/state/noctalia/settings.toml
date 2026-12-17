@@ -16,7 +16,7 @@ order = [ "default" ]
     panel_overlap = 3
     radius = 0
     scale = 1.0500000081956387
-    start = [ "taskbar", "spacer-1", "bar_2" ]
+    start = [ "taskbar", "spacer-1" ]
     widget_spacing = 8
 
         [[bar.default.capsule_group]]
@@ -386,16 +386,16 @@ wallpaper_scheme = "m3-tonal-spot"
     community_ids = [ "spotifast", "zen-browser", "obsidian", "steam" ]
 
 [wallpaper.default]
-path = "/home/gabriel/Imágenes/wallpapers/07.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/wallhaven-e71ryw.jpg"
 
 [wallpaper.last]
-path = "/home/gabriel/Imágenes/wallpapers/07.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/wallhaven-e71ryw.jpg"
 
 [wallpaper.monitors.HDMI-A-1]
 path = "/home/gabriel/Imágenes/wallpapers/wallhaven-x82wld.jpg"
 
 [wallpaper.monitors.eDP-1]
-path = "/home/gabriel/Imágenes/wallpapers/07.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/wallhaven-e71ryw.jpg"
 
 [[wallpaper.favorite]]
 custom_palette = "Pastel"
@@ -414,9 +414,6 @@ width = 100
 [widget.bar]
 enabled = false
 type = "noctalia/timer:bar"
-
-[widget.bar_2]
-type = "hbollon/shift:bar"
 
 [widget.date]
 anchor = true
