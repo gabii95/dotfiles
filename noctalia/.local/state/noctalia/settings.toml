@@ -386,16 +386,16 @@ wallpaper_scheme = "m3-tonal-spot"
     community_ids = [ "spotifast", "zen-browser", "obsidian", "steam" ]
 
 [wallpaper.default]
-path = "/home/gabriel/Imágenes/wallpapers/wallhaven-pkx58j.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/07.jpg"
 
 [wallpaper.last]
-path = "/home/gabriel/Imágenes/wallpapers/wallhaven-pkx58j.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/07.jpg"
 
 [wallpaper.monitors.HDMI-A-1]
 path = "/home/gabriel/Imágenes/wallpapers/wallhaven-x82wld.jpg"
 
 [wallpaper.monitors.eDP-1]
-path = "/home/gabriel/Imágenes/wallpapers/wallhaven-pkx58j.jpg"
+path = "/home/gabriel/Imágenes/wallpapers/07.jpg"
 
 [[wallpaper.favorite]]
 custom_palette = "Pastel"
