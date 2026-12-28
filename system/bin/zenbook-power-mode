@@ -14,7 +14,7 @@ BOOST_PATH="/sys/devices/system/cpu/cpufreq/boost"
 ASPM_PATH="/sys/module/pcie_aspm/parameters/policy"
 
 # Si notás cortes en el Wi-Fi MediaTek MT7922 en batería, cambiá esto a "powersave" o "default"
-BATTERY_ASPM_POLICY="powersupersave"
+BATTERY_ASPM_POLICY="powersave"
 
 MODE="${1:-auto}"
 if [ "$MODE" = "auto" ]; then

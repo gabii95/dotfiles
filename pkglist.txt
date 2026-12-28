@@ -11,6 +11,7 @@ awesome-terminal-fonts
 base
 base-devel
 bash-completion
+bedrock-on-linux-bin
 bind
 bluez
 bluez-hid2hci
@@ -63,7 +64,10 @@ ffmpegthumbnailer
 fsarchiver
 git
 github-desktop
+git-lfs
 glow
+gpu-screen-recorder
+gpu-screen-recorder-ui
 grub
 grub-btrfs-support
 grub-hook
@@ -73,14 +77,13 @@ gst-plugins-bad
 gst-plugins-ugly
 gst-plugin-va
 hdparm
+helium-browser-bin
 hwdetect
 hwinfo
 hypridle
 hyprland
 inetutils
-intellij-idea-oss
 iwd
-jdk25-openjdk
 jfsutils
 kitty
 layer-shell-qt
@@ -94,6 +97,7 @@ libdvdcss
 libgsf
 libinput-gestures
 libopenraw
+libva-utils
 linux-cachyos
 linux-cachyos-headers
 linux-cachyos-lts
@@ -126,7 +130,6 @@ noto-fonts-cjk
 noto-fonts-emoji
 nss-mdns
 obsidian
-obs-studio
 onlyoffice-bin
 opencl-mesa
 openssh

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -u
+
+# Mitigación para MediaTek MT7922 (mt7921e) en ASUS Zenbook 14 OLED (UM3406HA):
+# Descarga el módulo antes de hibernar (S4) para evitar AMD-Vi IO_PAGE_FAULT y
+# timeout pci_pm_restore (-110), y lo recarga al volver.
+
+PHASE="${1:-}"
+SLEEP_TYPE="${2:-}"
+ACTION="${SYSTEMD_SLEEP_ACTION:-$SLEEP_TYPE}"
+
+case "$PHASE" in
+    pre)
+        if [ "$ACTION" = "hibernate" ] && [ -d /sys/module/mt7921e ]; then
+            logger -t mt7921e-hibernate "Descargando mt7921e antes de hibernar (action=$ACTION)"
+            /usr/bin/modprobe -r mt7921e || logger -t mt7921e-hibernate "No se pudo descargar mt7921e"
+        fi
+        ;;
+    post)
+        if [ ! -d /sys/module/mt7921e ]; then
+            logger -t mt7921e-hibernate "Recargando mt7921e tras suspender/hibernar (action=$ACTION)"
+            /usr/bin/modprobe mt7921e || logger -t mt7921e-hibernate "No se pudo recargar mt7921e"
+        fi
+        ;;
+esac

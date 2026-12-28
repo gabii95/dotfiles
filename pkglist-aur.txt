@@ -1,3 +1,4 @@
+bedrock-on-linux-bin
 libinput-gestures
 luciole-git
 rustdesk-bin

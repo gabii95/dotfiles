@@ -62,7 +62,7 @@ cat <<'EOF' > /etc/systemd/sleep.conf.d/hibernate.conf
 [Sleep]
 AllowHibernation=yes
 AllowSuspendThenHibernate=yes
-HibernateDelaySec=45min
+HibernateDelaySec=4h
 EOF
 
 mkdir -p /etc/systemd/logind.conf.d
@@ -70,7 +70,7 @@ cat <<'EOF' > /etc/systemd/logind.conf.d/lid.conf
 [Login]
 HandleLidSwitch=suspend-then-hibernate
 HandleLidSwitchExternalPower=suspend
-HandleLidSwitchDocked=ignore
+HandleLidSwitchDocked=suspend
 EOF
 
 echo "==> 5/5 Verificando hook systemd en /etc/mkinitcpio.conf..."
