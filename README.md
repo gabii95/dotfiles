@@ -51,17 +51,6 @@ Entorno de escritorio para **ASUS Zenbook 14 OLED (UM3406HA)**.
 | `wallpapers/` | Fondo de pantalla base en `~/Imágenes/` |
 | `system/` | Configs de `/etc` y scripts: `apply-system.sh`, `setup-hibernate.sh`, `asusd`, `logind`, `resolved`, `scx_loader`, `udev`, `zenbook-power-mode`, `system-sleep/mt7921e-hibernate` |
 
-## Automatizaciones clave
-
-- **Energía AC / Batería (`zenbook-power-mode` + `zenbook-hypr-power`):**
-  - Batería: `power-saver`, `boost = 0`, `pcie_aspm = powersave`, `scx_lavd` en `powersave`, OLED a `60 Hz`.
-  - AC: `balanced`, `pcie_aspm = default`, `scx_lavd` en `auto`, OLED a `120 Hz` (`boost = 0` si carga rápido `>15 W`).
-  - Límite de carga al **80%** con `asusd` sin conflicto con `power-profiles-daemon`.
-- **Tapa y reposo:** `logind` configurado con `suspend` (con o sin monitor/cargador) + hook `system-sleep/mt7921e-hibernate` para evitar errores `AMD-Vi` del Wi-Fi MediaTek MT7922 si se hiberna.
-- **Notas (`obsidian-sync`):** `rclone bisync` cada 15 min con `flock` entre `~/GoogleDrive/200-limbo-obsidian` y `gdrive:100-limbo-obsidian`.
-- **Diagnóstico:** `zenbook-power-status` muestra batería, perfiles, `boost`, `ASPM`, `scx`, refresco y temperaturas.
-- **Markdown:** `md-open` abre `.md` en Kitty renderizados con Glow (`limpio.json`).
-
 ## Gestos del touchpad
 
 | Gesto | Acción |
